@@ -1,0 +1,7 @@
+{
+    "fiber": {
+        "port": ":3000",
+        "default_timeout": "5s",
+        "shutdown_timeout": "1m"
+    }
+}
