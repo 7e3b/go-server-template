@@ -6,12 +6,15 @@ import (
 	"fmt"
 
 	"github.com/7e3b/go-server-template/internal/config"
-	"github.com/7e3b/go-server-template/internal/http"
-	"github.com/7e3b/go-server-template/internal/http/middleware"
+	"github.com/7e3b/go-server-template/internal/middleware"
 	"github.com/7e3b/go-server-template/internal/postgres"
 	"github.com/7e3b/go-server-template/internal/redis"
 	"github.com/7e3b/go-server-template/internal/user"
+	"github.com/gofiber/contrib/otelfiber/v2"
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/compress"
+	"github.com/gofiber/fiber/v2/middleware/cors"
+	"github.com/gofiber/fiber/v2/middleware/recover"
 )
 
 type server struct {
@@ -20,11 +23,12 @@ type server struct {
 }
 
 func New(conf *config.ServerConfig) (*server, error) {
-	app := http.New()
-	server := &server{
-		conf: conf,
-		app:  app,
-	}
+	app := fiber.New()
+	app.Use(otelfiber.Middleware())
+	app.Use(recover.New())
+	app.Use(cors.New())
+	app.Use(compress.New())
+	server := &server{conf: conf, app: app}
 	if err := server.setup(); err != nil {
 		err = fmt.Errorf("setup: %w", err)
 		return nil, err
@@ -56,14 +60,18 @@ func (s *server) setup() error {
 		err = fmt.Errorf("postgres.New: %w", err)
 		return err
 	}
-	userCache := user.NewCache(ctx, redis)
-	userPrimary := user.NewPrimary(ctx, postgres)
-	userRepository, err := user.NewRepository(ctx, userPrimary, userCache)
+	userCache, err := user.NewCache(ctx, redis)
 	if err != nil {
-		err = fmt.Errorf("user.NewRepository: %w", err)
+		err = fmt.Errorf("user.NewCache: %w", err)
 		return err
 	}
-	userService := user.NewService(ctx, userRepository)
+	userPrimary, err := user.NewPrimary(ctx, postgres)
+	if err != nil {
+		err = fmt.Errorf("user.NewPrimary: %w", err)
+		return err
+	}
+	userRepository := user.NewRepository(userPrimary, userCache)
+	userService := user.NewService(userRepository)
 	user.Mount(s.app, userService, timeout)
 	return nil
 }

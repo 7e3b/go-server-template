@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/7e3b/go-server-template/internal/http/middleware"
+	"github.com/7e3b/go-server-template/internal/middleware"
 	"github.com/gofiber/fiber/v2"
 )
 

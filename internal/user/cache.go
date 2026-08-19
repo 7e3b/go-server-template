@@ -2,6 +2,7 @@ package user
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/go-redis/redis"
 )
@@ -10,8 +11,13 @@ type Cache struct {
 	client *redis.Client
 }
 
-func NewCache(ctx context.Context, client *redis.Client) *Cache {
-	return &Cache{client: client}
+func NewCache(ctx context.Context, client *redis.Client) (*Cache, error) {
+	c := &Cache{client: client}
+	if err := c.setup(ctx); err != nil {
+		err = fmt.Errorf("setup: %w", err)
+		return nil, err
+	}
+	return c, nil
 }
 
 func (c *Cache) setup(ctx context.Context) error {

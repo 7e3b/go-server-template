@@ -10,6 +10,7 @@ import (
 
 type repository interface {
 	readByUsername(context.Context, string) (*User, error)
+	update(context.Context, *User) error
 }
 
 var (
@@ -20,7 +21,7 @@ type Service struct {
 	repository repository
 }
 
-func NewService(ctx context.Context, repository repository) *Service {
+func NewService(repository repository) *Service {
 	return &Service{repository: repository}
 }
 
@@ -33,6 +34,12 @@ func (s *Service) login(ctx context.Context, username string, password string) (
 	hashed := hash(password)
 	if user.Password != hashed {
 		return nil, "", ErrInvalidCredentials
+	}
+	key := ""
+	user.Key = key
+	if err := s.repository.update(ctx, user); err != nil {
+		err = fmt.Errorf("repository.update: %w", err)
+		return nil, "", err
 	}
 	return user, "", nil
 }
