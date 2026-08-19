@@ -17,3 +17,23 @@ func NewPrimary(ctx context.Context, client *pgxpool.Pool) *Primary {
 func (c *Primary) setup(ctx context.Context) error {
 	return nil
 }
+
+func (c *Primary) create(ctx context.Context, user *User) error {
+	return nil
+}
+
+func (c *Primary) update(ctx context.Context, user *User) error {
+	return nil
+}
+
+func (c *Primary) delete(ctx context.Context, id string) error {
+	return nil
+}
+
+func (c *Primary) readById(ctx context.Context, id string) (*User, error) {
+	return nil, nil
+}
+
+func (c *Primary) readByUsername(ctx context.Context, id string) (*User, error) {
+	return nil, nil
+}

@@ -9,14 +9,15 @@ type primary interface {
 	setup(context.Context) error
 	create(context.Context, *User) error
 	update(context.Context, *User) error
-	read(context.Context, string) (*User, error)
+	readById(context.Context, string) (*User, error)
+	readByUsername(context.Context, string) (*User, error)
 	delete(context.Context, string) error
 }
 
 type cache interface {
 	setup(context.Context) error
 	get(context.Context, string) (*User, error)
-	set(context.Context, string, *User) error
+	set(context.Context, *User) error
 }
 
 type Repository struct {
@@ -43,4 +44,13 @@ func (r *Repository) setup(ctx context.Context) error {
 		return err
 	}
 	return nil
+}
+
+func (r *Repository) readByUsername(ctx context.Context, username string) (*User, error) {
+	user, err := r.primary.readByUsername(ctx, username)
+	if err != nil {
+		err = fmt.Errorf("primary.readByUsername: %w", err)
+		return nil, err
+	}
+	return user, nil
 }

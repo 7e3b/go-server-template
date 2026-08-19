@@ -8,7 +8,7 @@ import (
 	"github.com/gofiber/fiber/v2/middleware/recover"
 )
 
-func App() *fiber.App {
+func New() *fiber.App {
 	app := fiber.New()
 	app.Use(otelfiber.Middleware())
 	app.Use(recover.New())

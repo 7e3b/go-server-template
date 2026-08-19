@@ -24,17 +24,17 @@ func NewService(ctx context.Context, repository repository) *Service {
 	return &Service{repository: repository}
 }
 
-func (s *Service) login(ctx context.Context, username string, password string) (*User, error) {
+func (s *Service) login(ctx context.Context, username string, password string) (*User, string, error) {
 	user, err := s.repository.readByUsername(ctx, username)
 	if err != nil {
 		err = fmt.Errorf("repository.readByUsername: %w", err)
-		return nil, err
+		return nil, "", err
 	}
 	hashed := hash(password)
 	if user.Password != hashed {
-		return nil, ErrInvalidCredentials
+		return nil, "", ErrInvalidCredentials
 	}
-	return user, nil
+	return user, "", nil
 }
 
 func hash(input string) string {

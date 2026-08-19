@@ -10,12 +10,10 @@ import (
 type AdminConfig struct{}
 
 type ServerConfig struct {
-	Fiber FiberConfig `json:"fiber"`
-}
-
-type FiberConfig struct {
-	Port           string   `json:"port"`
-	DefaultTimeout Duration `json:"default_timeout"`
+	Addr            string   `json:"addr"`
+	StartupTimeout  Duration `json:"startup_timeout"`
+	ShutdownTimeout Duration `json:"shutdown_timeout"`
+	HandlerTimeout  Duration `json:"handler_timeout"`
 }
 
 type Duration struct {
@@ -39,18 +37,18 @@ func (d *Duration) UnmarshalJSON(data []byte) error {
 
 func LoadServer(path string) (*ServerConfig, error) {
 	config := &ServerConfig{}
-	if err := load(path, config); err != nil {
+	if err := load(path, &config); err != nil {
 		err = fmt.Errorf("load %q: %w", path, err)
 		return nil, err
 	}
 	return config, nil
 }
 
-func LoadAdmin(path string) (*AdminConfig, error) {
-	config := &AdminConfig{}
-	if err := load(path, config); err != nil {
+func LoadAdmin(path string) (AdminConfig, error) {
+	config := AdminConfig{}
+	if err := load(path, &config); err != nil {
 		err = fmt.Errorf("load %q: %w", path, err)
-		return nil, err
+		return AdminConfig{}, err
 	}
 	return config, nil
 }
