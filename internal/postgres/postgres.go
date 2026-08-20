@@ -7,5 +7,5 @@ import (
 )
 
 func New(ctx context.Context) (*pgxpool.Pool, error) {
-	return &pgxpool.Pool{}, nil
+	return nil, nil
 }

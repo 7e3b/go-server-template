@@ -7,5 +7,5 @@ import (
 )
 
 func New(ctx context.Context) (*redis.Client, error) {
-	return &redis.Client{}, nil
+	return nil, nil
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/7e3b/go-otx"
 	"github.com/7e3b/go-server-template/internal/middleware"
 	"github.com/gofiber/fiber/v2"
 )
@@ -28,13 +29,17 @@ type LoginRequest struct {
 	Password string `json:"password"`
 }
 
-func (r *LoginRequest) validate() error {
+func (r *LoginRequest) validate(ctx context.Context) error {
+	log := otx.Start(ctx)
+	defer log.End()
 	if r.Username == "" {
 		err := fmt.Errorf("username must not be empty")
+		log.Error(err)
 		return err
 	}
 	if r.Password == "" {
 		err := fmt.Errorf("password must not be empty")
+		log.Error(err)
 		return err
 	}
 	return nil
@@ -46,19 +51,23 @@ type LoginResponse struct {
 }
 
 func (h *Handler) login(c *fiber.Ctx) error {
-	ctx := c.UserContext()
+	log := otx.Start(c.UserContext())
+	defer log.End()
 	request := &LoginRequest{}
 	if err := c.BodyParser(request); err != nil {
-		err = fmt.Errorf("parse body: %w", err)
+		err = fmt.Errorf("c.BodyParser: %w", err)
+		log.Error(err)
 		return fiber.NewError(fiber.ErrBadRequest.Code, err.Error())
 	}
-	if err := request.validate(); err != nil {
-		err = fmt.Errorf("validate request: %w", err)
+	if err := request.validate(log.Ctx()); err != nil {
+		err = fmt.Errorf("request.validate: %w", err)
+		log.Error(err)
 		return fiber.NewError(fiber.ErrBadRequest.Code, err.Error())
 	}
-	user, token, err := h.service.login(ctx, request.Username, request.Password)
+	user, token, err := h.service.login(log.Ctx(), request.Username, request.Password)
 	if err != nil {
-		err = fmt.Errorf("login: %w", err)
+		err = fmt.Errorf("h.service.login: %w", err)
+		log.Error(err)
 		return fiber.NewError(fiber.ErrInternalServerError.Code, err.Error())
 	}
 	response := &LoginResponse{

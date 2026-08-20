@@ -3,6 +3,8 @@ package user
 import (
 	"context"
 	"fmt"
+
+	"github.com/7e3b/go-otx"
 )
 
 type primary interface {
@@ -27,22 +29,41 @@ func NewRepository(primary primary, cache cache) *Repository {
 	return &Repository{primary: primary, cache: cache}
 }
 
-func (r *Repository) readByUsername(ctx context.Context, username string) (*User, error) {
-	user, err := r.primary.readByUsername(ctx, username)
+func (r *Repository) readById(ctx context.Context, id string) (*User, error) {
+	log := otx.Start(ctx)
+	defer log.End()
+	user, err := r.primary.readById(log.Ctx(), id)
 	if err != nil {
-		err = fmt.Errorf("primary.readByUsername: %w", err)
+		err = fmt.Errorf("r.primary.readById: %w", err)
+		log.Error(err)
+		return nil, err
+	}
+	return user, nil
+}
+
+func (r *Repository) readByUsername(ctx context.Context, username string) (*User, error) {
+	log := otx.Start(ctx)
+	defer log.End()
+	user, err := r.primary.readByUsername(log.Ctx(), username)
+	if err != nil {
+		err = fmt.Errorf("r.primary.readByUsername: %w", err)
+		log.Error(err)
 		return nil, err
 	}
 	return user, nil
 }
 
 func (r *Repository) update(ctx context.Context, user *User) error {
-	if err := r.primary.update(ctx, user); err != nil {
-		err = fmt.Errorf("primary.update: %w", err)
+	log := otx.Start(ctx)
+	defer log.End()
+	if err := r.primary.update(log.Ctx(), user); err != nil {
+		err = fmt.Errorf("r.primary.update: %w", err)
+		log.Error(err)
 		return err
 	}
-	if err := r.cache.set(ctx, user); err != nil {
-		err = fmt.Errorf("cache.set: %w", err)
+	if err := r.cache.set(log.Ctx(), user); err != nil {
+		err = fmt.Errorf("r.cache.set: %w", err)
+		log.Error(err)
 		return err
 	}
 	return nil

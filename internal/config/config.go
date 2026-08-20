@@ -5,15 +5,18 @@ import (
 	"fmt"
 	"os"
 	"time"
+
+	"github.com/7e3b/go-otx"
 )
 
 type AdminConfig struct{}
 
 type ServerConfig struct {
-	Addr            string   `json:"addr"`
-	StartupTimeout  Duration `json:"startup_timeout"`
-	ShutdownTimeout Duration `json:"shutdown_timeout"`
-	HandlerTimeout  Duration `json:"handler_timeout"`
+	Addr            string     `json:"addr"`
+	StartupTimeout  Duration   `json:"startup_timeout"`
+	ShutdownTimeout Duration   `json:"shutdown_timeout"`
+	HandlerTimeout  Duration   `json:"handler_timeout"`
+	Otx             otx.Config `json:"otx"`
 }
 
 type Duration struct {
